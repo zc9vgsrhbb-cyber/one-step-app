@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f5f4ef"><meta name="description" content="毎日を効率よく過ごすためのシンプルなプランナー"><title>ONE STEP v0.9</title>
+<style>
+:root{--bg:#f5f4ef;--card:#fff;--ink:#20251f;--muted:#777e75;--green:#527b62;--green2:#e8f0e8;--line:#e8e8e1;--orange:#f2eadc}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Noto Sans JP",sans-serif}.app{max-width:520px;margin:auto;min-height:100vh;padding:22px 18px 40px}.top{display:flex;justify-content:space-between;align-items:center;margin:5px 2px 28px}.brand{font-size:13px;font-weight:800;letter-spacing:3px}.date{font-size:12px;color:var(--muted)}h1{font-size:29px;line-height:1.35;margin:0 0 8px;letter-spacing:-1px}.sub{color:var(--muted);font-size:14px;margin:0 0 22px}.card{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:20px;margin:14px 0;box-shadow:0 5px 20px #29332308}.eyebrow{font-size:11px;color:var(--green);font-weight:800;letter-spacing:1.5px}.task{font-size:23px;font-weight:750;line-height:1.5;margin:12px 0 6px}.hint{font-size:13px;color:var(--muted);line-height:1.7}.meta{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}.pill{background:var(--green2);color:var(--green);font-size:11px;padding:6px 10px;border-radius:99px;font-weight:700}.btn{border:0;border-radius:14px;padding:14px 16px;font-size:14px;font-weight:750;cursor:pointer}.primary{background:var(--green);color:#fff;width:100%;margin-top:18px}.secondary{background:#f1f2ed;color:#374238}.ghost{background:transparent;color:var(--green);padding:10px}.row{display:flex;gap:9px}.row>*{flex:1}.sectionhead{display:flex;justify-content:space-between;align-items:center;margin:24px 2px 10px}.sectionhead h2{font-size:16px;margin:0}.small{font-size:12px;color:var(--muted)}.field{width:100%;border:1px solid var(--line);border-radius:12px;padding:13px;background:#fff;font:inherit;font-size:14px;outline:none}.field:focus{border-color:var(--green)}.taskrow{display:flex;align-items:center;gap:11px;padding:12px 0;border-bottom:1px solid var(--line)}.taskrow:last-child{border:0}.check{width:21px;height:21px;accent-color:var(--green)}.tasktext{flex:1;font-size:14px}.done{text-decoration:line-through;color:#9a9f98}.tag{font-size:10px;color:var(--muted);background:#f3f3ef;padding:5px 8px;border-radius:99px}.progress{height:7px;background:#edf0ea;border-radius:9px;overflow:hidden;margin-top:12px}.bar{height:100%;background:var(--green);width:0%;transition:width .2s}.empty{color:var(--muted);font-size:13px;padding:12px 0}.foot{text-align:center;color:#999f97;font-size:11px;margin-top:28px}.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#25352a;color:#fff;padding:11px 16px;border-radius:99px;font-size:12px;opacity:0;transition:.2s;pointer-events:none}.toast.show{opacity:1}.hidden{display:none!important}
+
+/* v0.9 polish */
+:root{--green:#416b52;--green2:#eaf1eb;--bg:#f4f6f2;--line:#e4e9e2}
+.app{padding-top:max(22px,env(safe-area-inset-top));padding-bottom:max(40px,env(safe-area-inset-bottom))}
+.card{box-shadow:0 8px 28px rgba(34,55,39,.055);border-radius:20px}
+.btn{transition:transform .12s ease,filter .12s ease}.btn:active{transform:scale(.985)}
+.primary{background:linear-gradient(135deg,#416b52,#5b8268)}
+.field{min-height:46px}textarea.field{min-height:88px;resize:vertical}
+.taskrow{gap:9px}.taskrow .tasktext{overflow-wrap:anywhere}
+#taskSearch{margin-bottom:8px}
+.filterbar{display:flex;gap:7px;overflow-x:auto;padding:3px 0 8px}
+.filterbar button{white-space:nowrap;border:1px solid var(--line);background:#fff;color:var(--muted);border-radius:99px;padding:7px 12px;font-size:11px;font-weight:700}
+.filterbar button.active{background:var(--green2);color:var(--green);border-color:#cbdaca}
+.statgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}
+.stat{background:#f5f7f3;border-radius:14px;padding:11px 9px}.stat b{display:block;font-size:20px}.stat span{font-size:10px;color:var(--muted)}
+.notice{background:#f7f8f5;border:1px solid var(--line);padding:11px 13px;border-radius:13px;font-size:11px;color:var(--muted);line-height:1.65}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head>
+<body><main class="app">
+<header class="top"><div class="brand">ONE STEP <span style="font-size:10px;letter-spacing:1px;color:#777e75">v0.9</span></div><div class="date" id="date"></div></header>
+<h1>今日を、少しだけ<br>うまく進めよう。</h1><p class="sub">全部やらなくていい。大事なことから、ひとつずつ。</p>
+<section class="card" id="focusCard"><div class="eyebrow">YOUR NEXT STEP</div><div class="task" id="focusTitle">今日の一歩を決めよう</div><div class="hint" id="focusHint">やることを追加すると、今取り組むことをひとつ提案します。</div><div class="meta"><span class="pill" id="focusTime">目安 5分</span><span class="pill" id="focusReason">小さく始める</span></div><button class="btn primary" id="completeFocus">できた！</button><div class="row"><button class="btn ghost" id="another">別の一歩にする ↻</button><button class="btn ghost" id="focusMode">省エネモード</button></div></section>
+<div class="sectionhead"><h2>スマートプランナー</h2><span class="small">文章から予定を整理</span></div>
+<section class="card"><div class="hint" style="margin-bottom:10px">やることを自然な文章で入力してください。例：「明日は仕事。洗濯と買い物をして、19時までに書類を提出したい」</div><textarea class="field" id="planInput" rows="3" maxlength="500" placeholder="今日やりたいこと・期限・使える時間など"></textarea><button class="btn primary" id="makePlan" type="button" style="margin-top:10px">✦ 今日のプランを作る</button><div id="planResult" class="hint" style="margin-top:12px" aria-live="polite">入力内容をもとに、タスク候補と優先順位を整理します。</div><div class="small" style="margin-top:8px">AIサーバーを設定すると文章を送って予定を整理できます。未設定の場合は端末内の簡易整理を使います。</div>
+<div style="border-top:1px solid var(--line);margin-top:14px;padding-top:13px"><label class="hint" for="aiEndpoint">AIサーバーURL（任意）</label><input class="field" id="aiEndpoint" type="url" placeholder="https://your-server.example/api/plan" autocomplete="url" style="margin-top:6px"><div class="small" id="aiStatus" style="margin-top:7px">未接続：端末内の簡易整理を使用中</div><div class="small" style="margin-top:5px">※APIキーはここに入力しないでください。AI事業者のキーはサーバー側で安全に管理します。</div></div></section>
+<div class="sectionhead"><h2>1日のスケジュール</h2><span class="small">空き時間から自動作成</span></div>
+<section class="card" id="scheduleCard">
+ <div class="hint" style="margin-bottom:12px">今日使える時間を設定すると、未完了タスクを優先順位と所要時間に合わせて並べます。タスクの間には休憩も入れます。</div>
+ <div class="row"><label class="hint" style="flex:1">日付<input class="field" id="planDate" type="date"></label><label class="hint" style="flex:1">開始時刻<input class="field" id="startTime" type="time" value="09:00"></label></div><div class="row" style="margin-top:10px"><label class="hint" style="flex:1">使える時間<select class="field" id="availableTime"><option value="60">1時間</option><option value="120">2時間</option><option value="180" selected>3時間</option><option value="240">4時間</option><option value="360">6時間</option><option value="480">8時間</option></select></label></div>
+ <button class="btn primary" id="buildSchedule" type="button">✦ この日の時間割を作る</button><button class="btn secondary" id="exportCalendar" type="button" style="width:100%;margin-top:8px">カレンダーに追加（.ics）</button>
+ <div id="scheduleResult" style="margin-top:14px" aria-live="polite"><div class="empty">「今日の時間割を作る」を押すと、無理のない予定を提案します。</div></div>
+ <div class="small" style="margin-top:8px">※.icsファイルを開くと、iPhoneのカレンダー等に予定を取り込めます。</div>
+</section>
+<div class="sectionhead"><h2>今日のタスク</h2><span class="small" id="count">0件</span></div>
+<section class="card"><div class="statgrid"><div class="stat"><b id="statTotal">0</b><span>すべて</span></div><div class="stat"><b id="statPending">0</b><span>未完了</span></div><div class="stat"><b id="statDone">0</b><span>完了</span></div></div><form id="addForm"><input class="field" id="taskInput" maxlength="70" placeholder="例：メールを返信する" required><div class="row" style="margin-top:10px"><select class="field" id="priority" aria-label="優先度"><option value="high">優先度：高</option><option value="normal" selected>優先度：普通</option><option value="low">優先度：低</option></select><select class="field" id="duration" aria-label="所要時間"><option value="5">5分</option><option value="15" selected>15分</option><option value="30">30分</option><option value="60">60分</option></select></div><button class="btn secondary" style="width:100%;margin-top:10px" type="submit">＋ タスクを追加</button><button class="btn secondary" id="autoOrganize" type="button" style="width:100%;margin-top:8px">✦ タスクを自動整理</button></form><input class="field" id="taskSearch" type="search" placeholder="タスクを検索" aria-label="タスクを検索" style="margin-top:14px">
+<div class="filterbar" role="group" aria-label="タスクの絞り込み"><button type="button" class="active" data-filter="all">すべて</button><button type="button" data-filter="pending">未完了</button><button type="button" data-filter="done">完了</button><button type="button" data-filter="high">優先度：高</button></div>
+<div id="taskList" style="margin-top:4px"></div><div class="progress"><div class="bar" id="bar"></div></div><div class="small" id="progressText" style="margin-top:8px">今日の進捗 0%</div></section>
+<div class="sectionhead"><h2>今日のコンディション</h2><span class="small">提案をあなたに合わせる</span></div>
+<section class="card"><div class="hint" style="margin-bottom:12px">今の気分に近いものを選んでください。</div><div class="row" id="moods"><button class="btn secondary" data-mood="元気">😊 元気</button><button class="btn secondary" data-mood="普通">🙂 普通</button><button class="btn secondary" data-mood="疲れた">😮‍💨 疲れた</button></div><p class="hint" id="moodMessage" style="margin:13px 0 0">選択すると、提案の強さを調整します。</p></section>
+<div class="sectionhead"><h2>リマインダー</h2><span class="small">ブラウザ動作中の通知</span></div>
+<section class="card"><div class="hint" style="margin-bottom:10px">指定した時刻に、この端末で通知します。通知を受け取るには許可が必要です。</div><div class="row"><input class="field" id="reminderTime" type="datetime-local" aria-label="通知日時"><button class="btn secondary" id="setReminder" type="button">通知を設定</button></div><div class="small" id="reminderStatus" style="margin-top:9px">※ブラウザを閉じる・端末がスリープするなどで通知されない場合があります。</div></section>
+<div class="sectionhead"><h2>データ管理</h2><span class="small">バックアップ・復元</span></div>
+<section class="card">
+ <div class="hint" style="margin-bottom:12px">タスクや設定をJSONファイルに保存できます。機種変更やブラウザのデータ削除に備えて、定期的にバックアップしてください。</div>
+ <div class="row"><button class="btn secondary" id="backupData" type="button">バックアップを保存</button><button class="btn secondary" id="restoreData" type="button">バックアップを復元</button></div>
+ <input id="restoreFile" type="file" accept=".json,application/json" class="hidden">
+ <div class="small" id="backupStatus" style="margin-top:10px">データはこの端末のブラウザ内に保存されています。</div>
+</section>
+<div class="sectionhead"><h2>アプリ情報・プライバシー</h2><span class="small">v0.9</span></div>
+<section class="card"><div class="notice">タスク・気分・設定はこのブラウザの端末内に保存されます。AIサーバーを設定した場合、入力した予定文とタスク情報が設定先サーバーへ送信されます。個人情報やパスワードは入力しないでください。</div><button class="btn secondary" id="clearAllData" type="button" style="width:100%;margin-top:12px">この端末のデータをすべて削除</button><div class="small" style="margin-top:8px">App Store公開には、ネイティブアプリ化、プライバシーポリシー、審査用情報などが別途必要です。</div></section>
+<div class="foot">ONE STEP v0.9 · 小さな一歩を積み重ねよう</div>
+</main><div class="toast" id="toast"></div>
+<script>
+const $=id=>document.getElementById(id);let tasks=JSON.parse(localStorage.getItem('oneStepTasks')||'[]');let mood='普通';let current=null;let focusPool=[];let lastSchedule=[];let reminderTimer=null;let taskFilter='all';
+const ideas={元気:[['面倒なタスクを15分だけ進める','タイマーを使って集中。終わらなくてもOK。',15],['明日の予定を整理する','先に見通しを作ると、明日が楽になります。',5]],普通:[['いちばん大事なタスクを5分だけ始める','最初の一手だけで十分。',5],['机の上を少し片づける','目に入る情報を減らして集中しやすく。',5]],疲れた:[['水を飲んで、ひと息つく','まずコンディションを整えよう。',1],['タスクをひとつだけ小さくする','今日は最低限で大丈夫。',2]]};
+function save(){localStorage.setItem('oneStepTasks',JSON.stringify(tasks));render()}
+function toast(t){$('toast').textContent=t;$('toast').classList.add('show');setTimeout(()=>$('toast').classList.remove('show'),1700)}
+function pick(){let pending=tasks.filter(t=>!t.done).sort((a,b)=>({high:0,normal:1,low:2}[a.priority]-{high:0,normal:1,low:2}[b.priority]));if(pending.length){let t=pending[0];current={id:t.id,title:t.text,hint:'優先度 '+({high:'高',normal:'普通',low:'低'}[t.priority])+' · まずは少しだけ取り組もう。',time:t.duration,reason:'あなたのタスク'};}else{let list=ideas[mood];let i=Math.floor(Math.random()*list.length);current={id:null,title:list[i][0],hint:list[i][1],time:list[i][2],reason:'コンディションに合わせた提案'};}showFocus()}
+function showFocus(){$('focusTitle').textContent=current.title;$('focusHint').textContent=current.hint;$('focusTime').textContent='目安 '+current.time+'分';$('focusReason').textContent=current.reason;$('completeFocus').textContent=current.id?'このタスクを完了':'できた！'}
+function render(){
+ let pending=tasks.filter(t=>!t.done),done=tasks.filter(t=>t.done).length,total=tasks.length;
+ $('count').textContent=total+'件';$('statTotal').textContent=total;$('statPending').textContent=pending.length;$('statDone').textContent=done;
+ const q=($('taskSearch')?.value||'').trim().toLowerCase();
+ let visible=tasks.filter(t=>{const match=!q||t.text.toLowerCase().includes(q);const f=taskFilter==='all'||(taskFilter==='pending'&&!t.done)||(taskFilter==='done'&&t.done)||(taskFilter==='high'&&t.priority==='high'&&!t.done);return match&&f;});
+ $('taskList').innerHTML=visible.length?visible.map(t=>`<div class="taskrow"><input class="check" type="checkbox" data-id="${t.id}" ${t.done?'checked':''}><span class="tasktext ${t.done?'done':''}">${escapeHtml(t.text)}</span><span class="tag">${t.duration}分</span><button class="btn ghost deleteTask" type="button" data-delete="${t.id}" aria-label="タスクを削除" style="padding:6px 8px">削除</button></div>`).join(''):(tasks.length?'<div class="empty">条件に合うタスクはありません。</div>':'<div class="empty">まだタスクはありません。上からひとつ追加してみましょう。</div>');
+ $('bar').style.width=(total?done/total*100:0)+'%';$('progressText').textContent=`今日の進捗 ${total?Math.round(done/total*100):0}% · ${done}/${total}件完了`;
+ document.querySelectorAll('.check').forEach(c=>c.addEventListener('change',e=>{let t=tasks.find(x=>x.id===e.target.dataset.id);if(t)t.done=e.target.checked;save();if(current?.id===t?.id&&t?.done)pick()}));
+ document.querySelectorAll('.deleteTask').forEach(b=>b.addEventListener('click',()=>{tasks=tasks.filter(t=>t.id!==b.dataset.delete);save();if(current?.id===b.dataset.delete)pick();toast('タスクを削除しました')}));
+ if(!current)pick();
+}
+function escapeHtml(s){return s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+$('taskList').addEventListener('click',e=>{const btn=e.target.closest('[data-delete]');if(!btn)return;const id=btn.dataset.delete;tasks=tasks.filter(t=>t.id!==id);if(current?.id===id)current=null;save();pick();toast('タスクを削除しました')});
+
+$('autoOrganize').addEventListener('click',()=>{tasks.sort((a,b)=>{const rank={high:0,normal:1,low:2};return rank[a.priority]-rank[b.priority] || a.duration-b.duration});save();pick();toast('優先度と所要時間で整理しました')});
+$('addForm').addEventListener('submit',e=>{e.preventDefault();let text=$('taskInput').value.trim();if(!text)return;tasks.push({id:Date.now().toString(),text,priority:$('priority').value,duration:Number($('duration').value),done:false});$('taskInput').value='';save();pick();toast('タスクを追加しました')});
+$('completeFocus').addEventListener('click',()=>{if(current?.id){let t=tasks.find(x=>x.id===current.id);if(t)t.done=true;save()}else toast('小さな一歩、おつかれさま！');pick()});$('another').addEventListener('click',pick);$('focusMode').addEventListener('click',()=>{mood='疲れた';document.querySelectorAll('[data-mood]').forEach(b=>b.style.outline=b.dataset.mood===mood?'2px solid #527b62':'none');pick();toast('省エネモードにしました')});document.querySelectorAll('[data-mood]').forEach(b=>b.addEventListener('click',()=>{mood=b.dataset.mood;document.querySelectorAll('[data-mood]').forEach(x=>x.style.outline=x===b?'2px solid #527b62':'none');$('moodMessage').textContent=mood==='疲れた'?'負担を減らして、短い行動を提案します。':mood==='元気'?'集中できる時間を活かす提案をします。':'無理のないペースで提案します。';pick()}));
+
+$('aiEndpoint').value=localStorage.getItem('oneStepAiEndpoint')||'';
+$('aiEndpoint').addEventListener('change',()=>{const v=$('aiEndpoint').value.trim();localStorage.setItem('oneStepAiEndpoint',v);$('aiStatus').textContent=v?'接続先を保存しました。次回のプラン作成時に利用します。':'未接続：端末内の簡易整理を使用中';});
+$('makePlan').addEventListener('click',async()=>{
+ const raw=$('planInput').value.trim(); if(!raw){toast('予定を文章で入力してください');return;}
+ const endpoint=$('aiEndpoint').value.trim();
+ if(endpoint){
+  try{
+   new URL(endpoint); $('makePlan').disabled=true; $('makePlan').textContent='AIが予定を整理中…'; $('aiStatus').textContent='AIサーバーに接続しています…';
+   const parsedEndpoint=new URL(endpoint);if(parsedEndpoint.protocol!=='https:'&&parsedEndpoint.hostname!=='localhost'&&parsedEndpoint.hostname!=='127.0.0.1')throw new Error('AIサーバーURLはHTTPSを使用してください');const controller=new AbortController();const timeout=setTimeout(()=>controller.abort(),20000);let response;try{response=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json'},signal:controller.signal,body:JSON.stringify({message:raw,mood,existingTasks:tasks.map(t=>({text:t.text,priority:t.priority,duration:t.duration,done:t.done})),language:'ja'})})}finally{clearTimeout(timeout)};
+   if(!response.ok)throw new Error('サーバー応答 '+response.status);
+   const data=await response.json(); const items=Array.isArray(data.tasks)?data.tasks:[];
+   if(!items.length)throw new Error('tasks配列が見つかりません');
+   let added=0; const clean=[];
+   for(const item of items.slice(0,20)){const text=String(item.text||'').trim().slice(0,70);if(!text)continue;const priority=['high','normal','low'].includes(item.priority)?item.priority:'normal';const duration=Math.min(240,Math.max(1,Number(item.duration)||15));clean.push({text,priority,duration});if(!tasks.some(t=>!t.done&&t.text===text)){tasks.push({id:(Date.now()+added++).toString(),text,priority,duration,done:false});}}
+   if(!clean.length)throw new Error('有効なタスクがありません');
+   tasks.sort((a,b)=>({high:0,normal:1,low:2}[a.priority]-{high:0,normal:1,low:2}[b.priority]));save();pick();
+   $('planResult').innerHTML='<strong>AIがプランを作成しました。</strong><br>'+clean.map((x,i)=>(i+1)+'. '+escapeHtml(x.text)+'（'+x.duration+'分・優先度'+({high:'高',normal:'普通',low:'低'}[x.priority])+'）').join('<br>');
+   $('aiStatus').textContent='AIサーバーとの通信に成功しました。';toast(added+'件のタスクを追加しました');return;
+  }catch(err){$('aiStatus').textContent='AI接続に失敗：'+err.message+'。端末内の簡易整理に切り替えます。';}
+  finally{$('makePlan').disabled=false;$('makePlan').textContent='✦ 今日のプランを作る';}
+ }
+
+ const cleaned=raw.replace(/[。！!？?、,\n]+/g,' ').trim();
+ const patterns=[
+  {re:/仕事|出勤|勤務/,text:'仕事・勤務の準備',priority:'high',duration:15},
+  {re:/メール|返信|連絡/,text:'メール・連絡を確認する',priority:'normal',duration:15},
+  {re:/買い物|スーパー|食材/,text:'買い物をする',priority:'normal',duration:30},
+  {re:/洗濯|掃除|片づけ|片付け/,text:'家事をひとつ進める',priority:'normal',duration:30},
+  {re:/書類|提出|申請|支払|振込/,text:'書類・手続き・支払いを済ませる',priority:'high',duration:15},
+  {re:/勉強|学習|練習/,text:'勉強・練習を進める',priority:'normal',duration:30},
+  {re:/病院|通院|薬/,text:'健康に関する予定を確認する',priority:'high',duration:30},
+  {re:/予定|スケジュール|カレンダー/,text:'予定を確認して順番を決める',priority:'high',duration:5}
+ ];
+ let found=[]; for(const p of patterns){if(p.re.test(cleaned)&&!found.some(x=>x.text===p.text))found.push(p);}
+ if(!found.length){found=[{text:cleaned.slice(0,65),priority:/今日|明日|期限|までに|締切/.test(cleaned)?'high':'normal',duration:15}];}
+ const urgent=/今日|今すぐ|期限|締切|までに|必ず/.test(cleaned);
+ if(urgent) found.forEach(x=>x.priority='high');
+ let added=0; for(const f of found){if(!tasks.some(t=>!t.done&&t.text===f.text)){tasks.push({id:(Date.now()+added++).toString(),text:f.text,priority:f.priority,duration:f.duration,done:false});}}
+ tasks.sort((a,b)=>({high:0,normal:1,low:2}[a.priority]-{high:0,normal:1,low:2}[b.priority]));save();pick();
+ const total=found.reduce((n,x)=>n+x.duration,0);
+ $('planResult').innerHTML='<strong>プランを作成しました。</strong><br>'+found.map((x,i)=>(i+1)+'. '+escapeHtml(x.text)+'（'+x.duration+'分・優先度'+({high:'高',normal:'普通',low:'低'}[x.priority])+'）').join('<br>')+'<br><br>目安時間：約'+total+'分。まずは一番上から始めましょう。';
+ toast(added+'件のタスクを追加しました');
+});
+
+
+function buildSchedule(){
+ const pending=tasks.filter(t=>!t.done).slice().sort((a,b)=>{const r={high:0,normal:1,low:2};return r[a.priority]-r[b.priority]||a.duration-b.duration});
+ const available=Number($('availableTime').value);let [hh,mm]=$('startTime').value.split(':').map(Number);let cursor=hh*60+mm;let used=0;let html='';lastSchedule=[];
+ if(!pending.length){$('scheduleResult').innerHTML='<div class="empty">未完了タスクがありません。新しいタスクを追加してみましょう。</div>';return;}
+ for(let i=0;i<pending.length;i++){
+  const t=pending[i];const d=Math.max(1,Number(t.duration)||15);
+  if(used+d>available)continue;
+  const start=cursor;const finish=cursor+d;const fmt=n=>String(Math.floor(n/60)%24).padStart(2,'0')+':'+String(n%60).padStart(2,'0');
+  lastSchedule.push({title:t.text,start,finish,duration:d});
+  html+=`<div class="taskrow"><span class="tag">${fmt(start)}–${fmt(finish)}</span><span class="tasktext">${escapeHtml(t.text)}</span><span class="tag">${d}分</span></div>`;
+  cursor=finish;used+=d;
+  if(i<pending.length-1&&used+5<=available){html+='<div class="small" style="padding:5px 0 5px 8px">☕ 5分休憩</div>';cursor+=5;used+=5;}
+ }
+ const leftover=pending.length-lastSchedule.length;
+ html+=`<div class="meta"><span class="pill">予定時間 ${used}分 / ${available}分</span><span class="pill">未配置 ${leftover}件</span></div>`;
+ if(leftover>0)html+='<p class="hint">時間に入りきらないタスクは無理に詰め込まず、別の時間に回しましょう。</p>';
+ $('scheduleResult').innerHTML=html;
+}
+$('buildSchedule').addEventListener('click',buildSchedule);
+$('availableTime').addEventListener('change',()=>{});
+
+function localDateString(d=new Date()){const y=d.getFullYear(),m=String(d.getMonth()+1).padStart(2,'0'),day=String(d.getDate()).padStart(2,'0');return `${y}-${m}-${day}`;}
+$('planDate').value=localDateString();
+$('exportCalendar').addEventListener('click',()=>{
+ if(!lastSchedule.length){toast('先に時間割を作成してください');return;}
+ const date=$('planDate').value||localDateString();
+ const stamp=(mins)=>{const h=Math.floor(mins/60),m=mins%60;return `${date.replaceAll('-','')}T${String(h).padStart(2,'0')}${String(m).padStart(2,'0')}00`;};
+ const esc=s=>String(s).replace(/\\/g,'\\\\').replace(/,/g,'\\,').replace(/;/g,'\\;').replace(/\n/g,'\\n');
+ const events=lastSchedule.map((e,i)=>`BEGIN:VEVENT\r\nUID:onestep-${Date.now()}-${i}@onestep\r\nDTSTAMP:${new Date().toISOString().replace(/[-:]/g,'').replace(/\.\d{3}/,'')}\r\nDTSTART:${stamp(e.start)}\r\nDTEND:${stamp(e.finish)}\r\nSUMMARY:${esc(e.title)}\r\nEND:VEVENT`).join('\r\n');
+ const ics=`BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//ONE STEP//Planner//JA\r\nCALSCALE:GREGORIAN\r\n${events}\r\nEND:VCALENDAR`;
+ const blob=new Blob([ics],{type:'text/calendar;charset=utf-8'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=`ONE_STEP_${date}.ics`;a.click();URL.revokeObjectURL(url);toast('カレンダー用ファイルを作成しました');
+});
+$('setReminder').addEventListener('click',async()=>{
+ const value=$('reminderTime').value;if(!value){toast('通知する日時を選んでください');return;}
+ const when=new Date(value).getTime(),delay=when-Date.now();if(delay<=0){toast('未来の日時を選んでください');return;}
+ if(!('Notification' in window)){ $('reminderStatus').textContent='このブラウザは通知に対応していません。';return; }
+ let permission=Notification.permission;if(permission!=='granted')permission=await Notification.requestPermission();
+ if(permission!=='granted'){ $('reminderStatus').textContent='通知が許可されていません。ブラウザの設定を確認してください。';return; }
+ if(reminderTimer)clearTimeout(reminderTimer);
+ $('reminderStatus').textContent='通知を設定しました：'+new Date(when).toLocaleString('ja-JP');
+ reminderTimer=setTimeout(()=>{try{new Notification('ONE STEP',{body:'予定の時間です。小さな一歩から始めましょう。'});$('reminderStatus').textContent='通知を送信しました。';}catch(e){$('reminderStatus').textContent='通知を表示できませんでした。';}},delay);
+ toast('リマインダーを設定しました');
+});
+
+function downloadJson(filename,data){const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=filename;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}
+$('backupData').addEventListener('click',()=>{const data={app:'ONE STEP',version:'0.9',createdAt:new Date().toISOString(),tasks,mood,aiEndpoint:$('aiEndpoint').value};downloadJson('ONE_STEP_backup_'+localDateString()+'.json',data);$('backupStatus').textContent='バックアップファイルを作成しました。安全な場所に保管してください。';toast('バックアップを保存しました')});
+$('restoreData').addEventListener('click',()=>$('restoreFile').click());
+$('restoreFile').addEventListener('change',async e=>{const file=e.target.files?.[0];if(!file)return;try{const data=JSON.parse(await file.text());if(!data||data.app!=='ONE STEP'||!Array.isArray(data.tasks))throw new Error('ONE STEPのバックアップ形式ではありません');const valid=data.tasks.every(t=>t&&typeof t.text==='string'&&['high','normal','low'].includes(t.priority)&&Number.isFinite(Number(t.duration)));if(!valid)throw new Error('タスクデータに不正な項目があります');if(!confirm('現在のタスクをバックアップ内容で置き換えます。よろしいですか？'))return;tasks=data.tasks.map(t=>({id:String(t.id||Date.now()+Math.random()),text:t.text.slice(0,70),priority:t.priority,duration:Math.max(1,Math.min(240,Number(t.duration))),done:Boolean(t.done)}));mood=['元気','普通','疲れた'].includes(data.mood)?data.mood:'普通';if(typeof data.aiEndpoint==='string'){$('aiEndpoint').value=data.aiEndpoint;localStorage.setItem('oneStepAiEndpoint',data.aiEndpoint)}save();pick();$('backupStatus').textContent='バックアップを復元しました。';toast('復元しました')}catch(err){$('backupStatus').textContent='復元できませんでした：'+err.message;toast('バックアップを確認してください')}finally{e.target.value=''}});
+
+$('taskSearch').addEventListener('input',render);
+document.querySelectorAll('[data-filter]').forEach(b=>b.addEventListener('click',()=>{taskFilter=b.dataset.filter;document.querySelectorAll('[data-filter]').forEach(x=>x.classList.toggle('active',x===b));render()}));
+$('clearAllData').addEventListener('click',()=>{if(!confirm('このブラウザに保存されたONE STEPのタスクと設定をすべて削除します。この操作は取り消せません。続けますか？'))return;['oneStepTasks','oneStepAiEndpoint'].forEach(k=>localStorage.removeItem(k));tasks=[];$('aiEndpoint').value='';$('aiStatus').textContent='未接続：端末内の簡易整理を使用中';render();pick();toast('端末内のデータを削除しました')});
+// Restore older backup formats safely; current exports identify as v0.9.
+$('date').textContent=new Intl.DateTimeFormat('ja-JP',{month:'long',day:'numeric',weekday:'short'}).format(new Date());pick();render();
+</script></body></html>
